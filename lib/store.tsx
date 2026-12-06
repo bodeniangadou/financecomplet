@@ -59,7 +59,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       let d = await loadRemote();
       if (!d.transaction_categories.length) {
         const { error } = await supabaseBrowser().from('transaction_categories').upsert(defaultCategories(), { onConflict: 'name,kind', ignoreDuplicates: true });
-        if (error) throw new Error("Accès refusé : vérifiez que ce compte est inscrit dans app_owner (docs/SUPABASE.md).");
+          if (error) throw new Error("Accès refusé : ce compte ne dispose pas des autorisations nécessaires.");
         d = await loadRemote();
       }
       setData(d); setError('');

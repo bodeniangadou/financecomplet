@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation';
 import { Shell } from '@/components/shell';
 import { isConfigured } from '@/lib/supabase/config';
 import { supabaseServer } from '@/lib/supabase/server';
+import { AccessDenied } from '@/components/access-denied';
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   // seconde vérification côté serveur, en plus du middleware
@@ -10,6 +11,6 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const { data: { user } } = await sb.auth.getUser();
   if (!user) redirect('/login');
   const { data: owner } = await sb.rpc('is_owner');
-  if (owner !== true) return <p className="p-8 text-center">Compte non autorisé. Voir docs/SUPABASE.md (table app_owner).</p>;
+  if (owner !== true) return <AccessDenied />;
   return <Shell>{children}</Shell>;
 }
