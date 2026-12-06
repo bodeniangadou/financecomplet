@@ -7,6 +7,9 @@ export function Pwa() {
   const [offline, setOffline] = useState(false);
   const [waiting, setWaiting] = useState<ServiceWorker | null>(null);
   const [install, setInstall] = useState<InstallEvent | null>(null);
+  const [showInstall, setShowInstall] = useState(true);
+  const [installHelp, setInstallHelp] = useState(false);
+  const standalone = typeof window !== 'undefined' && (window.matchMedia('(display-mode: standalone)').matches || (navigator as Navigator & { standalone?: boolean }).standalone === true);
 
   useEffect(() => {
     const net = () => setOffline(!navigator.onLine);
@@ -35,9 +38,12 @@ export function Pwa() {
     <div className="fixed inset-x-3 bottom-20 z-50 flex flex-col items-center gap-2 text-sm lg:bottom-4">
       {offline && <div role="alert" className="rounded-xl bg-amber-500 px-4 py-2 font-medium text-black shadow-lg">Hors ligne : les opérations sont désactivées.</div>}
       {waiting && <div className="flex items-center gap-3 rounded-xl bg-emerald-800 px-4 py-2 text-white shadow-lg">Nouvelle version disponible <button className={btn} onClick={update}>Mettre à jour</button></div>}
-      {install && <div className="flex items-center gap-3 rounded-xl bg-emerald-800 px-4 py-2 text-white shadow-lg">Installer MY FINANCE
-        <button className={btn} onClick={() => { install.prompt(); setInstall(null); }}>Installer</button>
-        <button aria-label="Fermer" onClick={() => setInstall(null)}>✕</button></div>}
+      {!standalone && showInstall && <div className="max-w-sm rounded-xl bg-emerald-800 px-4 py-3 text-white shadow-lg">
+        <div className="flex items-center gap-3"><span className="flex-1 font-semibold">Installer MY FINANCE</span>
+          <button className={btn} onClick={() => install ? install.prompt().then(() => setInstall(null)) : setInstallHelp(true)}>Installer</button>
+          <button aria-label="Fermer" onClick={() => setShowInstall(false)}>✕</button></div>
+        {installHelp && <p className="mt-2 text-xs leading-5 text-emerald-50">Menu du navigateur → Installer l’application ou Ajouter à l’écran d’accueil.</p>}
+      </div>}
     </div>
   );
 }

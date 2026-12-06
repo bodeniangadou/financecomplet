@@ -1,12 +1,14 @@
 'use client';
 import { useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { supabaseBrowser } from '@/lib/supabase/client';
 import { isConfigured } from '@/lib/supabase/config';
 
 export function AuthForm({ mode }: { mode: 'login' | 'forgot' | 'reset' }) {
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
+  const router = useRouter();
   const title = { login: 'Connexion', forgot: 'Mot de passe oublié', reset: 'Nouveau mot de passe' }[mode];
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
@@ -16,8 +18,16 @@ export function AuthForm({ mode }: { mode: 'login' | 'forgot' | 'reset' }) {
     setBusy(true); setMsg('');
     const sb = supabaseBrowser();
     if (mode === 'login') {
-      const { error } = await sb.auth.signInWithPassword({ email, password });
-      if (error) setMsg('Identifiants incorrects ou connexion impossible.'); else location.assign('/dashboard');
+      const { data, error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) {
+        setMsg('Identifiants incorrects ou connexion impossible.');
+      } else if (!data.session) {
+        setMsg('Connexion non confirmée. Veuillez réessayer.');
+      } else {
+        setMsg('Connexion réussie.');
+        router.replace('/dashboard');
+        router.refresh();
+      }
     } else if (mode === 'forgot') {
       await sb.auth.resetPasswordForEmail(email, { redirectTo: `${location.origin}/auth/callback` });
       setMsg('Si ce compte existe, un email de réinitialisation a été envoyé.');
